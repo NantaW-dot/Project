@@ -4,13 +4,26 @@ import tkinter as tk
 from PIL import Image,ImageTk
 import os
 
+original_image = None   
+zoom_level = 1.0        
+
 def showimage():
-    filename=filedialog.askopenfilename(initialdir=os.getcwd(), title='Select Image',
-                                        filetypes=(('JPG File','*.jpg'),('PNG File','*.png'),('All Files','*.*')))
-    image=Image.open(filename)
-    image=ImageTk.PhotoImage(image)
+    global original_image, zoom_level
+    filename = filedialog.askopenfilename(initialdir=os.getcwd(), title='Select Image',
+                                          filetypes=(('JPG File','*.jpg'),('PNG File','*.png'),('All Files','*.*')))
+    if not filename:            
+        return
+    original_image = Image.open(filename)
+    zoom_level = 1.0
+    tampilkan_gambar()
+
+def tampilkan_gambar():
+    lebar = int(original_image.width * zoom_level)
+    tinggi = int(original_image.height * zoom_level)
+    resized = original_image.resize((lebar, tinggi))
+    image = ImageTk.PhotoImage(resized)
     label.config(image=image)
-    label.image=image
+    label.image = image
 
 root=Tk()
 
