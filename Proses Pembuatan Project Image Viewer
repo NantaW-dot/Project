@@ -1,4 +1,3 @@
-from tkinter import *
 from tkinter import filedialog
 import tkinter as tk
 from PIL import Image,ImageTk
@@ -22,16 +21,20 @@ def tampilkan_gambar():
     tinggi = int(original_image.height * zoom_level)
     resized = original_image.resize((lebar, tinggi))
     image = ImageTk.PhotoImage(resized)
-    label.config(image=image)
-    label.image = image
+    canvas.delete("all")
+    canvas.create_image(0, 0, image=image, anchor=NW)
+    canvas.image = image
 
 root=Tk()
 
-frame=Frame(root)
-frame.pack(side=BOTTOM,padx=15, pady=15)
+root.grid_rowconfigure(0, weight=1)
+root.grid_columnconfigure(0, weight=1)
 
-label=Label(root)
-label.pack()
+canvas = Canvas(root, bg='gray20', highlightthickness=0)
+canvas.grid(row=0, column=0, sticky='nsew')
+
+frame = Frame(root)
+frame.grid(row=2, column=0, columnspan=2, padx=15, pady=15)
 
 button=Button(frame, text='Select Image', command=showimage)
 button.pack(side=tk.LEFT)
