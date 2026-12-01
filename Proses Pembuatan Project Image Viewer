@@ -6,6 +6,8 @@ import os
 
 original_image = None   
 zoom_level = 1.0        
+ZOOM_MIN = 0.1    
+ZOOM_MAX = 5.0    
 
 def showimage():
     global original_image, zoom_level
@@ -27,9 +29,41 @@ def tampilkan_gambar():
     canvas.delete("all")
     canvas.create_image(0, 0, image=image, anchor=NW)
     canvas.image = image
-    canvas.config(scrollregion=(0, 0, lebar, tinggi))   # area yang bisa di-scroll
+    canvas.config(scrollregion=(0, 0, lebar, tinggi))   
+    
+def set_zoom(new_zoom, x=None, y=None):
+    """Ubah zoom. (x, y) = titik di layar yang dijaga tetap."""
+    global zoom_level
+    if original_image is None:
+        return
+    new_zoom = max(ZOOM_MIN, min(new_zoom, ZOOM_MAX))
+    if new_zoom == zoom_level:
+        return
+    if x is None:                       # dari tombol: pakai titik tengah canvas
+        x = canvas.winfo_width() / 2
+        y = canvas.winfo_height() / 2
 
-root=Tk()
+    titik_x = canvas.canvasx(x) / zoom_level    # titik pada gambar asli di bawah (x, y)
+    titik_y = canvas.canvasy(y) / zoom_level
+
+    zoom_level = new_zoom
+    tampilkan_gambar()
+
+    lebar = original_image.width * zoom_level
+    tinggi = original_image.height * zoom_level
+    canvas.xview_moveto((titik_x * zoom_level - x) / lebar)
+    canvas.yview_moveto((titik_y * zoom_level - y) / tinggi)
+
+def zoom_in():
+    set_zoom(zoom_level * 1.25)
+
+def zoom_out():
+    set_zoom(zoom_level / 1.25)
+
+def reset_zoom():
+    set_zoom(1.0)
+
+root = Tk()
 
 style = ttk.Style()
 style.theme_use('clam')
@@ -68,6 +102,15 @@ frame.grid(row=2, column=0, columnspan=2, padx=15, pady=15)
 
 button=Button(frame, text='Select Image', command=showimage)
 button.pack(side=tk.LEFT)
+
+button_zoom_in = Button(frame, text='Zoom In (+)', command=zoom_in)
+button_zoom_in.pack(side=tk.LEFT, padx=12)
+
+button_zoom_out = Button(frame, text='Zoom Out (-)', command=zoom_out)
+button_zoom_out.pack(side=tk.LEFT)
+
+button_reset = Button(frame, text='Reset', command=reset_zoom)
+button_reset.pack(side=tk.LEFT, padx=12)
 
 button2=Button(frame, text='Exit', command=lambda:exit())
 button2.pack(side=tk.LEFT, padx=12)
