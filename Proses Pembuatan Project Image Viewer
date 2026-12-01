@@ -1,3 +1,4 @@
+from tkinter import ttk
 from tkinter import filedialog
 import tkinter as tk
 from PIL import Image,ImageTk
@@ -15,6 +16,8 @@ def showimage():
     original_image = Image.open(filename)
     zoom_level = 1.0
     tampilkan_gambar()
+    canvas.xview_moveto(0)
+    canvas.yview_moveto(0)
 
 def tampilkan_gambar():
     lebar = int(original_image.width * zoom_level)
@@ -24,6 +27,7 @@ def tampilkan_gambar():
     canvas.delete("all")
     canvas.create_image(0, 0, image=image, anchor=NW)
     canvas.image = image
+    canvas.config(scrollregion=(0, 0, lebar, tinggi))   # area yang bisa di-scroll
 
 root=Tk()
 
@@ -32,6 +36,14 @@ root.grid_columnconfigure(0, weight=1)
 
 canvas = Canvas(root, bg='gray20', highlightthickness=0)
 canvas.grid(row=0, column=0, sticky='nsew')
+
+scrollbar_y = ttk.Scrollbar(root, orient=VERTICAL, command=canvas.yview)
+scrollbar_y.grid(row=0, column=1, sticky='ns')      # kanan
+
+scrollbar_x = ttk.Scrollbar(root, orient=HORIZONTAL, command=canvas.xview)
+scrollbar_x.grid(row=1, column=0, sticky='ew')      # bawah
+
+canvas.config(yscrollcommand=scrollbar_y.set, xscrollcommand=scrollbar_x.set)
 
 frame = Frame(root)
 frame.grid(row=2, column=0, columnspan=2, padx=15, pady=15)
