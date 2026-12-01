@@ -31,6 +31,24 @@ def tampilkan_gambar():
 
 root=Tk()
 
+style = ttk.Style()
+style.theme_use('clam')
+for arah in ('Vertical', 'Horizontal'):
+    nama = f'Dark.{arah}.TScrollbar'
+    style.layout(nama, [(f'{arah}.Scrollbar.trough', {
+        'sticky': 'nswe',
+        'children': [(f'{arah}.Scrollbar.thumb', {'expand': '1', 'sticky': 'nswe'})]
+    })])
+    style.configure(nama, background='#666666', troughcolor='#131416',
+                    bordercolor='#131416', lightcolor='#666666', darkcolor='#666666',
+                    gripcount=0, width=12)
+    style.map(nama, background=[('active', '#888888')])
+    
+canvas = Canvas(root, bg='#131416', highlightthickness=0)
+
+scrollbar_y = ttk.Scrollbar(root, orient=VERTICAL, style='Dark.Vertical.TScrollbar', command=canvas.yview)
+scrollbar_x = ttk.Scrollbar(root, orient=HORIZONTAL, style='Dark.Horizontal.TScrollbar', command=canvas.xview)
+
 root.grid_rowconfigure(0, weight=1)
 root.grid_columnconfigure(0, weight=1)
 
