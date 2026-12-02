@@ -77,7 +77,13 @@ def zoom_mouse_linux(event):
     else:
         set_zoom(zoom_level / 1.1, event.x, event.y)
 
-root = Tk()
+def mulai_geser(event):
+    canvas.scan_mark(event.x, event.y)
+
+def geser(event):
+    canvas.scan_dragto(event.x, event.y, gain=1)
+
+root = tk.Tk()
 
 style = ttk.Style()
 style.theme_use('clam')
@@ -135,5 +141,13 @@ root.geometry("800x600")
 canvas.bind("<MouseWheel>", zoom_mouse)
 canvas.bind("<Button-4>", zoom_mouse_linux)
 canvas.bind("<Button-5>", zoom_mouse_linux)
+
+canvas.bind("<ButtonPress-1>", mulai_geser)     # tahan klik kiri + geser = pindah gambar
+canvas.bind("<B1-Motion>", geser)
+
+root.bind("<Up>", lambda e: zoom_in())
+root.bind("<Down>", lambda e: zoom_out())
+root.bind("<Left>", lambda e: canvas.xview_scroll(-1, "units"))
+root.bind("<Right>", lambda e: canvas.xview_scroll(1, "units"))
 
 root.mainloop()
