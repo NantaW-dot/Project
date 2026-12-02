@@ -63,6 +63,20 @@ def zoom_out():
 def reset_zoom():
     set_zoom(1.0)
 
+def zoom_mouse(event):
+    """Windows/Mac."""
+    if event.delta > 0:
+        set_zoom(zoom_level * 1.1, event.x, event.y)
+    else:
+        set_zoom(zoom_level / 1.1, event.x, event.y)
+
+def zoom_mouse_linux(event):
+    """Linux: Button-4 = naik, Button-5 = turun."""
+    if event.num == 4:
+        set_zoom(zoom_level * 1.1, event.x, event.y)
+    else:
+        set_zoom(zoom_level / 1.1, event.x, event.y)
+
 root = Tk()
 
 style = ttk.Style()
@@ -117,4 +131,9 @@ button2.pack(side=tk.LEFT, padx=12)
 
 root.title("Image Viewer")
 root.geometry("800x600")
+
+canvas.bind("<MouseWheel>", zoom_mouse)
+canvas.bind("<Button-4>", zoom_mouse_linux)
+canvas.bind("<Button-5>", zoom_mouse_linux)
+
 root.mainloop()
